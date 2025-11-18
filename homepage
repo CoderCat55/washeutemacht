@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Chooser</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f3ff 0%, #e0e7ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4c1d95;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #9333ea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add {
+            background: #9333ea;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #7e22ce;
+        }
+
+        .btn-random {
+            width: 100%;
+            background: linear-gradient(135deg, #9333ea 0%, #3b82f6 100%);
+            color: white;
+            padding: 16px;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .btn-random:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(147, 51, 234, 0.4);
+        }
+
+        .btn-random:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .selected-item {
+            background: linear-gradient(135deg, #f3e8ff 0%, #dbeafe 100%);
+            border: 2px solid #9333ea;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .selected-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .selected-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #7e22ce;
+        }
+
+        .items-header {
+            font-size: 18px;
+            color: #374151;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .item:hover {
+            background: #f3f4f6;
+        }
+
+        .item-text {
+            color: #1f2937;
+            font-size: 16px;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #9ca3af;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 Random Chooser</h1>
+
+        <div class="input-section">
+            <input type="text" id="itemInput" placeholder="Add a new item...">
+            <button class="btn btn-add" onclick="addItem()">Add</button>
+        </div>
+
+        <button class="btn btn-random" onclick="chooseRandom()" id="randomBtn">
+            🔀 Choose Random
+        </button>
+
+        <div id="selectedItem" class="selected-item hidden">
+            <div class="selected-label">Selected:</div>
+            <div class="selected-value" id="selectedValue"></div>
+        </div>
+
+        <div class="items-header">Your Items (<span id="itemCount">4</span>)</div>
+        
+        <div id="itemsList" class="items-list"></div>
+        
+        <div id="emptyState" class="empty-state hidden">
+            No items yet. Add some items to get started!
+        </div>
+    </div>
+
+    <script>
+        let items = ['Pizza', 'Sushi', 'Tacos', 'Burgers'];
+
+        function renderItems() {
+            const itemsList = document.getElementById('itemsList');
+            const emptyState = document.getElementById('emptyState');
+            const itemCount = document.getElementById('itemCount');
+            const randomBtn = document.getElementById('randomBtn');
+
+            itemCount.textContent = items.length;
+
+            if (items.length === 0) {
+                itemsList.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                randomBtn.disabled = true;
+            } else {
+                emptyState.classList.add('hidden');
+                randomBtn.disabled = false;
+                
+                itemsList.innerHTML = items.map((item, index) => `
+                    <div class="item">
+                        <span class="item-text">${item}</span>
+                        <button class="btn-delete" onclick="deleteItem(${index})">Delete</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function addItem() {
+            const input = document.getElementById('itemInput');
+            const value = input.value.trim();
+
+            if (value) {
+                items.push(value);
+                input.value = '';
+                renderItems();
+            }
+        }
+
+        function deleteItem(index) {
+            const deletedItem = items[index];
+            items.splice(index, 1);
+            
+            const selectedValue = document.getElementById('selectedValue');
+            if (selectedValue.textContent === deletedItem) {
+                document.getElementById('selectedItem').classList.add('hidden');
+            }
+            
+            renderItems();
+        }
+
+        function chooseRandom() {
+            if (items.length > 0) {
+                const randomIndex = Math.floor(Math.random() * items.length);
+                const selectedItem = items[randomIndex];
+                
+                document.getElementById('selectedValue').textContent = selectedItem;
+                document.getElementById('selectedItem').classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('itemInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addItem();
+            }
+        });
+
+        renderItems();
+    </script>
+</body>
+</html>
